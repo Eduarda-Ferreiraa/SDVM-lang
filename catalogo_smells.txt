@@ -142,9 +142,7 @@ A7  Cast redundante                                               TD: 1 min
 -----------------------------------------------------------------------------
 B. SMELLS DE INSTRUÇÃO / FLUXO DE CONTROLO
    Locais, refactoring com estratégias TP, injetáveis.
-   ESTADO: B1-B8 implementados em smells_controlo.py; EM REVISÃO (há
-           correções propostas por aplicar: B3, B4, B5, B6). B9 e B10 não
-           estão implementados. Os custos e os nomes são os do código.
+   ESTADO: B1-B10 implementados e testados em smells_controlo.py
 -----------------------------------------------------------------------------
 
 B1  Condição constante                                            TD: 3 min
@@ -179,9 +177,8 @@ B5  Retorno booleano redundante                                   TD: 2 min
                       if (c) ok = true; else ok = false;
     Refactoring: Return(c) / Assignment(v, c)
                  (com UnaryOp("!", c) no caso inverso)
-    Condição:    tipos_de(c) == {bool}  (correção proposta, ainda não está no
-                 código: sem ela, if (n) return true; ... com n int passa a
-                 return n;)
+    Condição:    tipos_de(c) == {bool} (sem ela, if (n) return true; ... com n
+                 int mudava o tipo de retorno para int).
 
 B6  Ifs aninhados colapsáveis                                     TD: 2 min
     Padrão:      IfStatement(a, Block([IfStatement(b, S, None)]), None)
@@ -199,14 +196,14 @@ B8  Código morto                                                  TD: 3 min
                  ex.: return x; print(x);
     Refactoring: remover s1, s2, ... (as instruções depois do salto)
 
-B9  Auto-atribuição  (não implementado)                           TD: 1 min
+B9  Auto-atribuição                                               TD: 1 min
     Padrão:      Assignment(x, Ident(x))
                  ex.: x = x;
     Refactoring: remover a instrução
     Nota:        a correção dos A pode criar este smell
                  (ok = !!ok -> ok = ok).
 
-B10 Condição negada com else  (não implementado)                  TD: 2 min
+B10 Condição negada com else                                      TD: 2 min
     Padrão:      IfStatement(UnaryOp("!", c), A, B)
                  ex.: if (!c) A else B
     Refactoring: IfStatement(c, B, A)
@@ -415,6 +412,10 @@ TESTES (SmellFiles/tests/) E DEMONSTRAÇÃO (SmellFiles/demo/)
 -----------------------------------------------------------------------------
 testeExpressoes     A1-A7: deteção, refactoring e injeção (2 programas base,
                     literais neutros, injeção aleatória, sobreposição)
+testeExpressoes     A1-A7: deteção, refactoring e injeção (2 programas base,
+                    literais neutros, injeção aleatória, sobreposição)
+testesB             B1-B10: deteção, refactoring, injeção reversível e casos
+                    não corrigíveis / edge cases (tipos booleanos, dangling else)
 testeC1 ... testeC9 um ficheiro por smell C (limites, exceções, decisões, TD);
                     testeC corre todos
 testeIntegracao     4 programas grandes com A e C misturados: contagens e TD

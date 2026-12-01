@@ -6,7 +6,7 @@ from projeto1.SDVM_lang.SmellFiles.smells.detecao import (
 from projeto1.SDVM_lang.SmellFiles.smells.refactoring import corrigir
 from projeto1.SDVM_lang.SmellFiles.smells.injecao import injetar, injetar_varios
 
-TODOS_B = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]
+TODOS_B = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10"]
 
 codigo = """
 bool efeito(int x) {
@@ -26,16 +26,18 @@ int f(int a, bool flag) {
     if (a > 0) { r = 5; } else { r = 5; }
     if (efeito(a)) { r = 6; } else { r = 6; }
 
-    // B3: then vazio (sem else puro, sem else impuro, e com else)
+    // B3: then vazio (sem else puro, ambos vazios, sem else impuro, e com else)
     if (a > 1) { }
+    if (a > 1) { } else { }
     if (efeito(a)) { }
     if (flag) { } else { r = 7; }
 
     // B4: else vazio
     if (a > 2) { r = 8; } else { }
 
-    // B5: ramos booleanos
+    // B5: ramos booleanos (booleano puro vs. condição int que não deve ser tocada)
     if (a > 3) { flag = true; } else { flag = false; }
+    if (a) { flag = true; } else { flag = false; }
 
     // B6: if redundante
     if (a > 0) {
@@ -51,6 +53,16 @@ int f(int a, bool flag) {
     {
         int local = 20;
         r = local;
+    }
+
+    // B9: auto-atribuição
+    r = r;
+
+    // B10: condição negada com else
+    if (!flag) {
+        r = 11;
+    } else {
+        r = 12;
     }
 
     // B8: código inalcançável após return
@@ -83,7 +95,7 @@ assert nao_corrigiveis == [("B2", False), ("B3", False)], nao_corrigiveis
 assert corrigir(limpo, TODOS_B)[0] == limpo
 
 # ---------------------------------------------------------------------
-# Injeção num programa limpo (B1 a B8)
+# Injeção num programa limpo (B1 a B10)
 # ---------------------------------------------------------------------
 limpo_src = """
 int calcula(int n, bool ativo) {
@@ -93,6 +105,8 @@ int calcula(int n, bool ativo) {
     }
     if (n > 10) {
         total = total + 5;
+    } else {
+        total = total - 1;
     }
     return total == 6;
 }
@@ -105,12 +119,12 @@ for c in TODOS_B:
     print(f"injetar {c} -> injetados {k}, detetados {c}: {contagem[c]}")
     assert program.parse(pretty(p)) == p
     assert contagem[c] == k
-    # A refatoração completa desfaz a injeção (incluindo B3 + A5)
-    assert corrigir(p)[0] == base, c
+    # A refatoração apenas do Grupo B desfaz a injeção (sem dupla negação)
+    assert corrigir(p, TODOS_B)[0] == base, c
 
-sujo, feitos = injetar_varios(base, {"B1": 1, "B4": 1, "B5": 1, "B7": 1, "B8": 1}, seed=3)
+sujo, feitos = injetar_varios(base, {"B1": 1, "B4": 1, "B5": 1, "B7": 1, "B8": 1, "B9": 1, "B10": 1}, seed=3)
 det = {c: n for c, _, n, *_ in relatorio(sujo)}
 assert all(det[c] == k for c, k in feitos.items()), (det, feitos)
-assert corrigir(sujo)[0] == base
+assert corrigir(sujo, TODOS_B)[0] == base
 print("TD injetado:", divida_tecnica(sujo), "min")
 print("\nOK - todos os testes do Grupo B passaram")

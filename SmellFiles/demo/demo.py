@@ -34,7 +34,7 @@ from projeto1.SDVM_lang.SmellFiles.smells.metricas import loc, halstead, metrica
 from projeto1.SDVM_lang.SmellFiles.demo.exemplos_demo import DEMOS
 
 A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7"]
-B = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]
+B = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10"]
 
 # PROVISÓRIO: conversões do TD; vão passar a vir do divida.py (Membro 1)
 EUROS_POR_MIN = 1500 / 176 / 60

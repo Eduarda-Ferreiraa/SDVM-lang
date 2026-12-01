@@ -20,7 +20,7 @@ from StrategicProg.pyztrategic import strategy as st
 
 from .analise import falha, contexto
 from .analise_c import recolhe, recolhe_z
-from .catalogo import CATALOGO, POR_CODIGO
+from .catalogo import CATALOGO, POR_CODIGO, _ordem
 
 INJETAVEIS = [s.codigo for s in CATALOGO if s.injeta is not None]
 
@@ -107,7 +107,8 @@ def injetar_varios(prog, quantos: dict[str, int], seed=None):
     """Quantidades fixas. Ex.: injetar_varios(p, {"A1": 3, "A5": 2})"""
     rng = random.Random(seed)
     feitos = {}
-    for codigo, n in quantos.items():
+    ordenados = sorted(quantos.items(), key=lambda item: _ordem(POR_CODIGO[item[0]]))
+    for codigo, n in ordenados:
         prog, feitos[codigo] = injetar(prog, codigo, n, rng.randrange(1 << 30))
     return prog, feitos
 
@@ -118,8 +119,10 @@ def injetar_aleatorio(prog, seed=None, limite=None, tipos=None):
     Devolve (programa novo, {código: nº injetado})."""
     rng = random.Random(seed)
     candidatos = list(tipos or INJETAVEIS)
+    escolhidos = rng.sample(candidatos, rng.randint(1, len(candidatos)))
+    escolhidos.sort(key=lambda c: _ordem(POR_CODIGO[c]))
     feitos = {}
-    for codigo in rng.sample(candidatos, rng.randint(1, len(candidatos))):
+    for codigo in escolhidos:
         total = contar_elegiveis(prog, codigo)
         if total == 0:
             feitos[codigo] = 0
