@@ -304,10 +304,14 @@ def halstead(no) -> dict:
     n, N = n1 + n2, N1 + N2
     volume = N * math.log2(n) if n > 1 else 0.0
     dificuldade = n1 / 2 + (N2 / n2 if n2 else 0.0)
+    esforco = volume * dificuldade
     return {
         "n1": n1, "n2": n2, "N1": N1, "N2": N2,
         "vocabulario": n, "comprimento": N,
-        "volume": volume, "dificuldade": dificuldade, "esforco": volume * dificuldade,
+        "volume": volume, "dificuldade": dificuldade, "esforco": esforco,
+        "tempo_seg": esforco / 18.0,
+        "bugs_estimados": volume / 3000.0,
+        "nivel_programa": (1.0 / dificuldade) if dificuldade > 0 else 0.0,
     }
 
 
@@ -326,3 +330,47 @@ def _metricas_de(n):
 def metricas_por_funcao(prog) -> list[dict]:
     """[metricas_funcao + halstead] de cada função, pela ordem do programa."""
     return recolhe(_metricas_de, prog)
+
+
+def uma_funcao(n):
+    match n:
+        case FunctionDefinition():
+            return [n]
+        case _:
+            falha()
+
+
+def nof(prog) -> int:
+    """NOF: número de funções definidas no programa (TU)."""
+    return contar(uma_funcao, prog)
+
+
+def metricas_programa(prog) -> dict:
+    """Métricas agregadas do programa inteiro."""
+    funcoes = metricas_por_funcao(prog)
+    n_func = len(funcoes)
+    linhas = loc(prog)
+    linhas_logicas = contar_instrucoes(prog)
+
+    tot_instr = sum(f["instrucoes"] for f in funcoes)
+    tot_ifs = sum(f["ifs"] for f in funcoes)
+    tot_ciclos = sum(f["ciclos"] for f in funcoes)
+    ccs = [f["complexidade_ciclomatica"] for f in funcoes]
+    profs = [f["profundidade"] for f in funcoes]
+
+    return {
+        "loc": linhas,
+        "lloc": linhas_logicas,
+        "densidade_codigo": (linhas_logicas / linhas) if linhas > 0 else 0.0,
+        "nof": n_func,
+        "instrucoes_total": tot_instr,
+        "instrucoes_media": (tot_instr / n_func) if n_func > 0 else 0.0,
+        "ifs_total": tot_ifs,
+        "ifs_media": (tot_ifs / n_func) if n_func > 0 else 0.0,
+        "ciclos_total": tot_ciclos,
+        "ciclos_media": (tot_ciclos / n_func) if n_func > 0 else 0.0,
+        "profundidade_max": max(profs, default=0),
+        "cc_media": (sum(ccs) / n_func) if n_func > 0 else 0.0,
+        "cc_max": max(ccs, default=0),
+        "halstead": halstead(prog),
+    }

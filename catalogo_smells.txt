@@ -325,20 +325,24 @@ FORA DO CATÁLOGO
 Comments (do PDF): o parser descarta os comentários, por isso não é
 detetável sem alterar o lexer. Fica de fora.
 
-
 -----------------------------------------------------------------------------
 MÉTRICAS (metricas.py, calculadas sobre a AST com estratégias TU)
 -----------------------------------------------------------------------------
-Por programa:
+Por programa (metricas_programa):
   LOC                   linhas não vazias de pretty(ast): funciona para
                         programas originais e transformados, independente da
                         formatação. Conta as linhas só com chavetas; não conta
                         comentários (o parser descarta-os).
-  NOF                   nº de funções (TU sobre FunctionDefinition)
+  LLOC                  linhas lógicas de código: nº real de instruções e
+                        declarações executáveis (contar_instrucoes), ignorando
+                        chavetas isoladas.
+  densidade_codigo      rácio LLOC / LOC (proporção de código executável face
+                        à formatação/chavetas).
+  NOF                   nº de funções (TU sobre FunctionDefinition).
   totais e médias       instruções, ifs e ciclos; complexidade ciclomática
-                        média e máxima; profundidade máxima
-                        (metricas_programa)
+                        média e máxima; profundidade máxima global.
   Halstead              ver abaixo
+
 Por função (metricas_por_funcao):
   nº de parâmetros      a mesma conta do C2 (NOA)
   nº de instruções      a mesma conta do C1
@@ -360,6 +364,9 @@ Halstead (fórmulas do PDF de Software Metrics):
   dificuldade D = n1/2 + N2/n2   (a do PDF, decisão do grupo; a fórmula
                                   habitual é (n1/2) x (N2/n2))
   esforço     E = V x D
+  tempo_seg   T = E / 18         (constante de Stroud: 18 decisões mentais/s)
+  bugs_est.   B = V / 3000       (estimativa empírica de defeitos latentes)
+  nível prog. L = 1 / D          (nível de abstração, entre 0 e 1)
   Convenção (cada ocorrência conta; os distintos contam-se pelo símbolo):
     operadores  + - * / % == != < <= > >= && ||; os unários ! e - (o -
                 unário é um símbolo diferente do binário); o cast, um
@@ -396,16 +403,15 @@ Modelo SQALE do SonarQube: o TD é o esforço para corrigir todos os smells.
                   (MIN_POR_LOC)
   classificação   grelha por omissão do SonarQube (maintainability rating):
                   A até 5 %, B 6-10 %, C 11-20 %, D 21-50 %, E mais de 50 %
-  por grupo       TD dos A, dos B e dos C
-  por função      smells e TD de cada função (z.ancestor até à
-                  FunctionDefinition de cada smell): a prioridade
+  resumo_td       devolve dict com min, h, dias, eur, racio, classificacao,
+                  total_smells, corrigiveis, pct_corrigiveis,
+                  densidade_smells e por_grupo
+  por grupo       td_por_grupo: TD, ocorrências e corrigíveis dos A, B e C
+  por função      td_por_funcao: smells e TD de cada função (travessia TU
+                  com zipper sobre o contexto global do programa, subindo de
+                  z.node / z.path.pnodes até FunctionDefinition): priorização
+  por smell       prioridade_smells: tipos de smell ordenados por TD total
   antes/depois    tudo calculado antes e depois do refactoring
-O TD calculado é o "principal" do PDF; os "juros" (o custo extra de manter
-o código com smells) não se medem só a partir do código.
-Notas: o TD pode subir depois de corrigir (a correção dos A cria C7 e C9:
-programa relatorio da demo); o rácio pode subir com o TD a descer, porque o
-LOC também desce (programa stock da demo).
-
 
 -----------------------------------------------------------------------------
 TESTES (SmellFiles/tests/) E DEMONSTRAÇÃO (SmellFiles/demo/)
