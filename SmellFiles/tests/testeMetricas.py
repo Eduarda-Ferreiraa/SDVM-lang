@@ -12,6 +12,15 @@ import sys
 from projeto1.SDVM_lang.ParserFiles.parser.parser import program
 from projeto1.SDVM_lang.SmellFiles.smells.prettyPrinter import pretty
 from projeto1.SDVM_lang.SmellFiles.smells.metricas import halstead, metricas_por_funcao
+from projeto1.SDVM_lang.SmellFiles.smells.metricas import (
+    nof,
+    metricas_programa,
+)
+from projeto1.SDVM_lang.SmellFiles.smells.acoplamento import (
+    fan_in,
+    fan_out,
+    return_points,
+)
 
 falhas = 0
 
@@ -138,6 +147,109 @@ if len(fs) == 2:
              f["halstead"] == halstead(program.parse(CASOS[0][1])))
 
 verifica("programa sem funções -> lista vazia", metricas_por_funcao(program.parse("int g = 0;")) == [])
+
+
+
+print("\n===== NOF =====")
+
+casos_nof = [
+    ("Programa vazio", "", 0),
+    ("Sem funcoes", "int numero = 5;", 0),
+    ("Uma funcao", "void primeira() { }", 1),
+    (
+        "Duas funcoes",
+        """
+        int soma() {
+            return 5;
+        }
+
+        void principal() {
+            print(soma());
+        }
+        """,
+        2,
+    ),
+]
+
+for descricao, codigo, esperado in casos_nof:
+    ast = program.parse(codigo)
+
+    obtido = nof(ast)
+    total = metricas_programa(ast)["nof"]
+
+    verifica(
+        descricao,
+        obtido == esperado and total == esperado,
+        f"Esperado: {esperado}, obtido: {obtido}, total: {total}",
+    )
+
+
+
+
+print("\n===== ACOPLAMENTO =====")
+
+codigo_acoplamento = """
+int auxiliar() {
+    return 10;
+}
+
+int dobro() {
+    return auxiliar() * 2;
+}
+
+void principal() {
+    print(auxiliar());
+    print(auxiliar());
+    print(dobro());
+}
+"""
+
+ast_acoplamento = program.parse(codigo_acoplamento)
+
+entrada = fan_in(ast_acoplamento)
+saida = fan_out(ast_acoplamento)
+retornos = return_points(ast_acoplamento)
+
+verifica(
+    "Fan-in por funcao",
+    entrada == {
+        "auxiliar": 2,
+        "dobro": 1,
+        "principal": 0,
+    },
+    str(entrada),
+)
+
+verifica(
+    "Fan-out por funcao",
+    saida == {
+        "auxiliar": 0,
+        "dobro": 1,
+        "principal": 2,
+    },
+    str(saida),
+)
+
+verifica(
+    "Return points por funcao",
+    retornos == {
+        "auxiliar": 1,
+        "dobro": 1,
+        "principal": 0,
+    },
+    str(retornos),
+)
+
+ast_vazio = program.parse("")
+
+verifica(
+    "Acoplamento num programa vazio",
+    fan_in(ast_vazio) == {}
+    and fan_out(ast_vazio) == {}
+    and return_points(ast_vazio) == {},
+)
+
+
 
 print("\n" + ("TUDO OK" if falhas == 0 else f"{falhas} FALHA(S)"))
 sys.exit(1 if falhas else 0)
