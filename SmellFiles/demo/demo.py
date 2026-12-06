@@ -1,12 +1,13 @@
-"""Demonstração para a apresentação (1.ª versão).
+"""Demonstração para a apresentação.
 
 Para cada programa de exemplos_demo.py mostra:
   1. o código;
   2. os smells (relatório) e o TD;
   3. as métricas por função e o Halstead do programa;
-  4. o refactoring: o que foi aplicado, o código corrigido, os smells e o TD
-     depois, e as métricas antes/depois;
-  5. uma injeção aleatória de smells e a correção a desfazê-la.
+  4. o refactoring: o que foi aplicado, o código corrigido e os smells depois;
+  5. as 5 tabelas Antes / Depois / Diferença (relatorio.py): resumo, smells,
+     prioridade, métricas por função com acoplamento, Halstead;
+  6. uma injeção aleatória de smells e a correção a desfazê-la.
 
     cd ~/DVMS
     python3 -m projeto1.SDVM_lang.SmellFiles.demo.demo                    # todos
@@ -19,34 +20,21 @@ Injeção: por omissão injeta UM smell de cada tipo (A1..A7), em sítios
 escolhidos ao acaso (injetar_varios), para se verem todas as categorias.
 Com --aleatorio usa o injetar_aleatorio (sorteia os tipos e quantos de cada).
 A seed por omissão é diferente em cada programa; --seed N fixa-a.
-
-Quando o relatorio.py (Membro 1) estiver pronto, a parte do TD passa a usar o
-relatorio.imprime / divida.resumo_td: ver as marcas PROVISÓRIO.
 """
 import sys
 
 from projeto1.SDVM_lang.ParserFiles.parser.parser import program
 from projeto1.SDVM_lang.SmellFiles.smells.prettyPrinter import pretty
-from projeto1.SDVM_lang.SmellFiles.smells.detecao import detetar, imprime_relatorio, divida_tecnica
+from projeto1.SDVM_lang.SmellFiles.smells.detecao import imprime_relatorio
 from projeto1.SDVM_lang.SmellFiles.smells.refactoring import corrigir
 from projeto1.SDVM_lang.SmellFiles.smells.injecao import injetar_aleatorio, injetar_varios
-from projeto1.SDVM_lang.SmellFiles.smells.metricas import loc, halstead, metricas_por_funcao
+from projeto1.SDVM_lang.SmellFiles.smells.metricas import halstead, metricas_por_funcao
+from projeto1.SDVM_lang.SmellFiles.smells.divida import resumo_td
+from projeto1.SDVM_lang.SmellFiles.smells import relatorio
 from projeto1.SDVM_lang.SmellFiles.demo.exemplos_demo import DEMOS
 
 A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7"]
 B = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10"]
-
-# PROVISÓRIO: conversões do TD; vão passar a vir do divida.py (Membro 1)
-EUROS_POR_MIN = 1500 / 176 / 60
-MIN_POR_LOC = 28.8
-GRELHA = [(0.05, "A"), (0.10, "B"), (0.20, "C"), (0.50, "D")]
-
-
-def resumo_td(prog):
-    td = divida_tecnica(prog)
-    racio = td / (loc(prog) * MIN_POR_LOC)
-    classe = next((c for limite, c in GRELHA if racio <= limite), "E")
-    return {"min": td, "h": td / 60, "eur": td * EUROS_POR_MIN, "racio": racio, "classe": classe}
 
 
 # ---------------------------------------------------------------------
@@ -77,25 +65,6 @@ def mostra_metricas(prog):
           f"V={h['volume']:.1f} D={h['dificuldade']:.2f} E={h['esforco']:.1f}")
 
 
-def mostra_comparacao(antes, depois):
-    ta, td = resumo_td(antes), resumo_td(depois)
-    ha, hd = halstead(antes), halstead(depois)
-    linhas = [
-        ("LOC", loc(antes), loc(depois), "{}"),
-        ("smells", len(detetar(antes)), len(detetar(depois)), "{}"),
-        ("TD (min)", ta["min"], td["min"], "{}"),
-        ("TD (h)", ta["h"], td["h"], "{:.2f}"),
-        ("TD (€)", ta["eur"], td["eur"], "{:.2f}"),
-        ("rácio", ta["racio"] * 100, td["racio"] * 100, "{:.2f} %"),
-        ("classificação", ta["classe"], td["classe"], "{}"),
-        ("Halstead V", ha["volume"], hd["volume"], "{:.1f}"),
-        ("Halstead E", ha["esforco"], hd["esforco"], "{:.1f}"),
-    ]
-    print(f"{'':<16}{'antes':>12}{'depois':>12}")
-    for nome, a, d, fmt in linhas:
-        print(f"{nome:<16}{fmt.format(a):>12}{fmt.format(d):>12}")
-
-
 def demo(nome, src, seed, aleatorio=False, tipos=A):
     prog = program.parse(src)
 
@@ -107,7 +76,7 @@ def demo(nome, src, seed, aleatorio=False, tipos=A):
     imprime_relatorio(prog, so_encontrados=True)
     t = resumo_td(prog)
     print(f"\nTD: {t['min']} min = {t['h']:.2f} h = {t['eur']:.2f} €   "
-          f"rácio {t['racio'] * 100:.2f} %   classificação {t['classe']}")
+          f"rácio {t['racio'] * 100:.2f} %   classificação {t['classificacao']}")
 
     secao("métricas por função (antes)")
     mostra_metricas(prog)
@@ -121,8 +90,8 @@ def demo(nome, src, seed, aleatorio=False, tipos=A):
     secao("smells depois do refactoring (sobram os não corrigíveis e os só de reporte)")
     imprime_relatorio(corrigido, so_encontrados=True)
 
-    secao("antes / depois")
-    mostra_comparacao(prog, corrigido)
+    secao("antes / depois (5 tabelas)")
+    relatorio.imprime(prog, corrigido)
 
     if aleatorio:
         secao(f"injeção aleatória no programa corrigido (seed {seed}, tipos sorteados, até 2 de cada)")
