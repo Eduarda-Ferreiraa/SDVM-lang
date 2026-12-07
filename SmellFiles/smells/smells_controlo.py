@@ -339,6 +339,7 @@ def corrige_cond_negada_else(n, ctx):
     match n:
         case IfStatement(UnaryOp("!", inner), then_branch, else_branch) if (
             not isinstance(inner, BoolLit)
+            and not (isinstance(inner, UnaryOp) and inner.op == "!")   # !!c é um A5, não um B10
             and else_branch is not None
             and then_branch != Block([])
             and else_branch != Block([])
