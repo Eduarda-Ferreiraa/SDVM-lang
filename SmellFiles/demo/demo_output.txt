@@ -1,0 +1,800 @@
+
+==============================================================================
+PROGRAMA: notas
+==============================================================================
+
+--- código -------------------------------------------------------------------
+  1  int NOTA_MINIMA = 10;
+  2  
+  3  int arredonda(double valor) {
+  4      return (int)valor;
+  5  }
+  6  
+  7  double media(int soma, int quantos) {
+  8      if (quantos == 0) {
+  9          return 0.0;
+ 10      }
+ 11      return (double)soma / quantos * 1;
+ 12  }
+ 13  
+ 14  bool aprovado(int nota) {
+ 15      bool passou = nota >= NOTA_MINIMA;
+ 16      return passou == true;
+ 17  }
+ 18  
+ 19  void main() {
+ 20      int soma = 0;
+ 21      int n = 0;
+ 22      int nota = 0;
+ 23      int bonus = 0;
+ 24      bool ok = false;
+ 25      read(n);
+ 26      for (int i = 0; i < n; i = i + 1) {
+ 27          read(nota);
+ 28          soma = soma + nota + 0;
+ 29          ok = !!aprovado(nota);
+ 30          if (ok == false) {
+ 31              print(nota * 0 + 20);
+ 32          }
+ 33      }
+ 34      print(media(soma, n) * 1.0);
+ 35      print(arredonda(media(soma, n)) * 0);
+ 36      print((int)soma);
+ 37      print(media(soma, n) == media(soma, n));
+ 38  }
+
+--- smells antes do refactoring ----------------------------------------------
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A1  soma/subtração com 0                1        1        1         1
+A2  multiplicação/divisão por 1         2        2        1         2
+A3  multiplicação por 0                 2        1        2         4
+A4  comparação com booleano             2        2        2         4
+A5  dupla negação                       1        1        1         1
+A6  auto-comparação                     1        0        2         2
+A7  cast redundante                     1        1        1         1
+C5  números mágicos                     1        0        5         5
+C6  identificador curto                 1        0        2         2
+C7  variável não usada                  1        0        3         3
+    total                              13        8                 25
+
+TD: 25 min = 0.42 h = 3.55 €   rácio 2.55 %   classificação A
+
+--- métricas por função (antes) ----------------------------------------------
+função           par. instr.  ifs ciclos prof.  CC   volume   esforço
+arredonda           1      1    0      0     0   1     10.0      25.0
+media               2      3    1      0     1   2     57.4     258.1
+aprovado            1      2    0      0     0   1     34.9     118.6
+main                0     16    1      1     2   3    404.2    3718.3
+
+Halstead do programa: n1=16 n2=22 N1=51 N2=69  vocabulário=38 comprimento=120  V=629.8 D=11.14 E=7013.1
+
+--- refactoring --------------------------------------------------------------
+aplicados: A1 x2, A2 x2, A3 x1, A4 x2, A5 x1, A7 x1
+
+  1  int NOTA_MINIMA = 10;
+  2  
+  3  int arredonda(double valor) {
+  4      return (int)valor;
+  5  }
+  6  
+  7  double media(int soma, int quantos) {
+  8      if (quantos == 0) {
+  9          return 0.0;
+ 10      }
+ 11      return (double)soma / quantos;
+ 12  }
+ 13  
+ 14  bool aprovado(int nota) {
+ 15      bool passou = nota >= NOTA_MINIMA;
+ 16      return passou;
+ 17  }
+ 18  
+ 19  void main() {
+ 20      int soma = 0;
+ 21      int n = 0;
+ 22      int nota = 0;
+ 23      int bonus = 0;
+ 24      bool ok = false;
+ 25      read(n);
+ 26      for (int i = 0; i < n; i = i + 1) {
+ 27          read(nota);
+ 28          soma = soma + nota;
+ 29          ok = aprovado(nota);
+ 30          if (!ok) {
+ 31              print(20);
+ 32          }
+ 33      }
+ 34      print(media(soma, n));
+ 35      print(arredonda(media(soma, n)) * 0);
+ 36      print(soma);
+ 37      print(media(soma, n) == media(soma, n));
+ 38  }
+
+--- smells depois do refactoring (sobram os não corrigíveis e os só de reporte) 
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A3  multiplicação por 0                 1        0        2         2
+A6  auto-comparação                     1        0        2         2
+C5  números mágicos                     1        0        5         5
+C6  identificador curto                 1        0        2         2
+C7  variável não usada                  1        0        3         3
+    total                               5        0                 14
+
+--- antes / depois (5 tabelas) -----------------------------------------------
+
+--- 1. Resumo (métricas e dívida técnica) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+LOC                                                            34           34            =
+NOF (funções)                                                   4            4            =
+ifs (total)                                                     2            2            =
+ciclos (total)                                                  1            1            =
+profundidade máxima                                             2            2            =
+CC média                                                     1.75         1.75            =
+CC máxima                                                       3            3            =
+smells (total)                                                 13            5           -8
+corrigíveis                                                     8            0           -8
+corrigíveis (%)                                            61.5 %        0.0 %     -61.5 pp
+TD (min)                                                       25           14          -11
+TD (h)                                                       0.42         0.23        -0.18
+TD (dias)                                                   0.052        0.029       -0.023
+TD (€)                                                     3.55 €       1.99 €      -1.56 €
+rácio TD / custo de desenvolvimento                        2.55 %       1.43 %     -1.12 pp
+classificação                                                   A            A            =
+
+--- 2. Smells por grupo ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+grupo A · ocorrências                                          10            2           -8
+grupo A · corrigíveis                                           8            0           -8
+grupo A · TD (min)                                             15            4          -11
+grupo B · ocorrências                                           0            0            =
+grupo B · corrigíveis                                           0            0            =
+grupo B · TD (min)                                              0            0            =
+grupo C · ocorrências                                           3            3            =
+grupo C · corrigíveis                                           0            0            =
+grupo C · TD (min)                                             10           10            =
+
+--- 3. Prioridade (TD por função, maior primeiro) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+main · TD (min)                                                22           14           -8
+aprovado · TD (min)                                             2            0           -2
+media · TD (min)                                                1            0           -1
+arredonda · TD (min)                                            0            0            =
+
+--- 4. Métricas por função (com acoplamento) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+arredonda · instruções                                          1            1            =
+arredonda · CC                                                  1            1            =
+arredonda · fan-in                                              1            1            =
+arredonda · fan-out                                             0            0            =
+media · instruções                                              3            3            =
+media · CC                                                      2            2            =
+media · fan-in                                                  1            1            =
+media · fan-out                                                 0            0            =
+aprovado · instruções                                           2            2            =
+aprovado · CC                                                   1            1            =
+aprovado · fan-in                                               1            1            =
+aprovado · fan-out                                              0            0            =
+main · instruções                                              16           16            =
+main · CC                                                       3            3            =
+main · fan-in                                                   0            0            =
+main · fan-out                                                  3            3            =
+
+--- 5. Halstead do programa ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+n1 (operadores distintos)                                      16           16            =
+n2 (operandos distintos)                                       22           20           -2
+N1 (operadores)                                                51           42           -9
+N2 (operandos)                                                 69           62           -7
+vocabulário                                                    38           36           -2
+comprimento                                                   120          104          -16
+volume                                                      629.8        537.7        -92.1
+dificuldade                                                 11.14        11.10        -0.04
+esforço                                                    7013.1       5968.2      -1045.0
+
+--- injeção no programa corrigido: um de cada tipo, sítios ao acaso (seed 7) -
+injetados: A1 x1, A2 x1, A3 x1, A4 x1, A5 x1, A6 x1, A7 x1
+
+  1  int NOTA_MINIMA = 1 * 10;
+  2  
+  3  int arredonda(double valor) {
+  4      return (int)valor;
+  5  }
+  6  
+  7  double media(int soma, int quantos) {
+  8      if (quantos == 0 == true) {
+  9          return 0.0;
+ 10      }
+ 11      return (double)soma / quantos;
+ 12  }
+ 13  
+ 14  bool aprovado(int nota) {
+ 15      bool passou = nota >= NOTA_MINIMA;
+ 16      return passou;
+ 17  }
+ 18  
+ 19  void main() {
+ 20      int soma = 0 * 7;
+ 21      int n = 0;
+ 22      int nota = 0;
+ 23      int bonus = 0;
+ 24      bool ok = 2 > 2;
+ 25      read(n);
+ 26      for (int i = 0; (bool)(i < n); i = -(-(i + 1))) {
+ 27          read(nota);
+ 28          soma = soma + (0 + nota);
+ 29          ok = aprovado(nota);
+ 30          if (!ok) {
+ 31              print(20);
+ 32          }
+ 33      }
+ 34      print(media(soma, n));
+ 35      print(arredonda(media(soma, n)) * 0);
+ 36      print(soma);
+ 37      print(media(soma, n) == media(soma, n));
+ 38  }
+
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A1  soma/subtração com 0                1        1        1         1
+A2  multiplicação/divisão por 1         1        1        1         1
+A3  multiplicação por 0                 2        1        2         4
+A4  comparação com booleano             1        1        2         2
+A5  dupla negação                       1        1        1         1
+A6  auto-comparação                     2        1        2         4
+A7  cast redundante                     1        1        1         1
+    total                               9        7                 14
+
+corrigir o injetado devolve o programa corrigido: sim
+
+==============================================================================
+PROGRAMA: stock
+==============================================================================
+
+--- código -------------------------------------------------------------------
+  1  int stock[5] = {0, 0, 0, 0, 0};
+  2  
+  3  int vendas = 0;
+  4  
+  5  void regista_venda(int produto, int quantidade, int preco, bool urgente) {
+  6      if (quantidade > 0 && produto >= 0 && produto < 5 && preco > 0 && stock[produto] >= quantidade) {
+  7          stock[produto] = stock[produto] - quantidade;
+  8          vendas = vendas + quantidade * preco;
+  9      } else { }
+ 10      if (urgente) {
+ 11          if (vendas > 0) {
+ 12              print(vendas);
+ 13          }
+ 14      }
+ 15  }
+ 16  
+ 17  bool tem_stock(int produto) {
+ 18      if (stock[produto] > 0) {
+ 19          return true;
+ 20      } else {
+ 21          return false;
+ 22      }
+ 23  }
+ 24  
+ 25  void repoe(int produto, int quantidade) {
+ 26      if (true) {
+ 27          stock[produto] = stock[produto] + quantidade;
+ 28      }
+ 29      if (quantidade > 0) { } else {
+ 30          print(quantidade);
+ 31      }
+ 32      if (produto > 2) {
+ 33          print(produto);
+ 34      } else {
+ 35          print(produto);
+ 36      }
+ 37  }
+ 38  
+ 39  int total_vendas() {
+ 40      {
+ 41          print(vendas);
+ 42      }
+ 43      return vendas;
+ 44      print(0);
+ 45  }
+ 46  
+ 47  void main() {
+ 48      repoe(1, 10);
+ 49      regista_venda(1, 3, 2, true);
+ 50      print(tem_stock(1));
+ 51      print(total_vendas());
+ 52  }
+
+--- smells antes do refactoring ----------------------------------------------
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+B1  condição constante                  1        1        3         3
+B2  ramos iguais                        1        1        3         3
+B3  then vazio                          1        1        2         2
+B4  else vazio                          1        1        1         1
+B5  retorno booleano redundante         1        1        2         2
+B6  ifs aninhados colapsáveis           1        1        2         2
+B7  bloco redundante                    1        1        1         1
+B8  código morto                        1        1        3         3
+C2  muitos parâmetros                   1        0       10        10
+C4  condição complexa                   1        0       10        10
+C5  números mágicos                     5        0        5        25
+C8  estado global mutável               2        0       15        30
+    total                              17        8                 92
+
+TD: 92 min = 1.53 h = 13.07 €   rácio 6.94 %   classificação B
+
+--- métricas por função (antes) ----------------------------------------------
+função           par. instr.  ifs ciclos prof.  CC   volume   esforço
+regista_venda       4      6    3      0     2   8    228.4    2106.4
+tem_stock           1      3    1      0     1   2     45.0     164.9
+repoe               2      7    3      0     1   4    114.2     660.8
+total_vendas        0      3    0      0     0   1     16.3      37.9
+main                0      4    0      0     0   1     64.5     142.0
+
+Halstead do programa: n1=14 n2=19 N1=54 N2=77  vocabulário=33 comprimento=131  V=660.8 D=11.05 E=7303.8
+
+--- refactoring --------------------------------------------------------------
+aplicados: B1 x1, B2 x1, B3 x1, B4 x1, B5 x1, B6 x1, B7 x2, B8 x1
+
+  1  int stock[5] = {0, 0, 0, 0, 0};
+  2  
+  3  int vendas = 0;
+  4  
+  5  void regista_venda(int produto, int quantidade, int preco, bool urgente) {
+  6      if (quantidade > 0 && produto >= 0 && produto < 5 && preco > 0 && stock[produto] >= quantidade) {
+  7          stock[produto] = stock[produto] - quantidade;
+  8          vendas = vendas + quantidade * preco;
+  9      }
+ 10      if (urgente && vendas > 0) {
+ 11          print(vendas);
+ 12      }
+ 13  }
+ 14  
+ 15  bool tem_stock(int produto) {
+ 16      return stock[produto] > 0;
+ 17  }
+ 18  
+ 19  void repoe(int produto, int quantidade) {
+ 20      stock[produto] = stock[produto] + quantidade;
+ 21      if (!(quantidade > 0)) {
+ 22          print(quantidade);
+ 23      }
+ 24      print(produto);
+ 25  }
+ 26  
+ 27  int total_vendas() {
+ 28      print(vendas);
+ 29      return vendas;
+ 30  }
+ 31  
+ 32  void main() {
+ 33      repoe(1, 10);
+ 34      regista_venda(1, 3, 2, true);
+ 35      print(tem_stock(1));
+ 36      print(total_vendas());
+ 37  }
+
+--- smells depois do refactoring (sobram os não corrigíveis e os só de reporte) 
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+C2  muitos parâmetros                   1        0       10        10
+C4  condição complexa                   1        0       10        10
+C5  números mágicos                     4        0        5        20
+C8  estado global mutável               2        0       15        30
+    total                               8        0                 70
+
+--- antes / depois (5 tabelas) -----------------------------------------------
+
+--- 1. Resumo (métricas e dívida técnica) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+LOC                                                            46           31          -15
+NOF (funções)                                                   5            5            =
+ifs (total)                                                     7            3           -4
+ciclos (total)                                                  0            0            =
+profundidade máxima                                             2            1           -1
+CC média                                                     3.20         2.60        -0.60
+CC máxima                                                       8            8            =
+smells (total)                                                 17            8           -9
+corrigíveis                                                     8            0           -8
+corrigíveis (%)                                            47.1 %        0.0 %     -47.1 pp
+TD (min)                                                       92           70          -22
+TD (h)                                                       1.53         1.17        -0.37
+TD (dias)                                                   0.192        0.146       -0.046
+TD (€)                                                    13.07 €       9.94 €      -3.13 €
+rácio TD / custo de desenvolvimento                        6.94 %       7.84 %     +0.90 pp
+classificação                                                   B            B            =
+
+--- 2. Smells por grupo ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+grupo A · ocorrências                                           0            0            =
+grupo A · corrigíveis                                           0            0            =
+grupo A · TD (min)                                              0            0            =
+grupo B · ocorrências                                           8            0           -8
+grupo B · corrigíveis                                           8            0           -8
+grupo B · TD (min)                                             17            0          -17
+grupo C · ocorrências                                           9            8           -1
+grupo C · corrigíveis                                           0            0            =
+grupo C · TD (min)                                             75           70           -5
+
+--- 3. Prioridade (TD por função, maior primeiro) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+regista_venda · TD (min)                                       43           40           -3
+repoe · TD (min)                                               28           15          -13
+main · TD (min)                                                15           15            =
+total_vendas · TD (min)                                         4            0           -4
+tem_stock · TD (min)                                            2            0           -2
+
+--- 4. Métricas por função (com acoplamento) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+regista_venda · instruções                                      6            5           -1
+regista_venda · CC                                              8            8            =
+regista_venda · fan-in                                          1            1            =
+regista_venda · fan-out                                         0            0            =
+tem_stock · instruções                                          3            1           -2
+tem_stock · CC                                                  2            1           -1
+tem_stock · fan-in                                              1            1            =
+tem_stock · fan-out                                             0            0            =
+repoe · instruções                                              7            4           -3
+repoe · CC                                                      4            2           -2
+repoe · fan-in                                                  1            1            =
+repoe · fan-out                                                 0            0            =
+total_vendas · instruções                                       3            2           -1
+total_vendas · CC                                               1            1            =
+total_vendas · fan-in                                           1            1            =
+total_vendas · fan-out                                          0            0            =
+main · instruções                                               4            4            =
+main · CC                                                       1            1            =
+main · fan-in                                                   0            0            =
+main · fan-out                                                  4            4            =
+
+--- 5. Halstead do programa ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+n1 (operadores distintos)                                      14           14            =
+n2 (operandos distintos)                                       19           18           -1
+N1 (operadores)                                                54           44          -10
+N2 (operandos)                                                 77           70           -7
+vocabulário                                                    33           32           -1
+comprimento                                                   131          114          -17
+volume                                                      660.8        570.0        -90.8
+dificuldade                                                 11.05        10.89        -0.16
+esforço                                                    7303.8       6206.7      -1097.1
+
+--- injeção no programa corrigido: um de cada tipo, sítios ao acaso (seed 8) -
+injetados: A1 x1, A2 x1, A3 x1, A4 x1, A5 x1, A6 x1, A7 x1
+
+  1  int stock[5] = {0, 0, 0, 0, 0};
+  2  
+  3  int vendas = 0;
+  4  
+  5  void regista_venda(int produto, int quantidade, int preco, bool urgente) {
+  6      if (quantidade * 1 > 0 && produto >= 0 * preco && produto < 5 == true && preco > 0 && stock[produto] >= quantidade) {
+  7          stock[produto] = stock[0 + produto] - quantidade;
+  8          vendas = vendas + quantidade * preco;
+  9      }
+ 10      if (urgente && vendas > 0) {
+ 11          print(vendas);
+ 12      }
+ 13  }
+ 14  
+ 15  bool tem_stock(int produto) {
+ 16      return stock[produto] > 0;
+ 17  }
+ 18  
+ 19  void repoe(int produto, int quantidade) {
+ 20      stock[produto] = stock[produto] + quantidade;
+ 21      if ((bool)!(quantidade > 0)) {
+ 22          print(quantidade);
+ 23      }
+ 24      print(produto);
+ 25  }
+ 26  
+ 27  int total_vendas() {
+ 28      print(vendas);
+ 29      return vendas;
+ 30  }
+ 31  
+ 32  void main() {
+ 33      repoe(1, -(-10));
+ 34      regista_venda(1, 3, 2, 7 <= 7);
+ 35      print(tem_stock(1));
+ 36      print(total_vendas());
+ 37  }
+
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A1  soma/subtração com 0                1        1        1         1
+A2  multiplicação/divisão por 1         1        1        1         1
+A3  multiplicação por 0                 1        1        2         2
+A4  comparação com booleano             1        1        2         2
+A5  dupla negação                       1        1        1         1
+A6  auto-comparação                     1        1        2         2
+A7  cast redundante                     1        1        1         1
+    total                               7        7                 10
+
+corrigir o injetado devolve o programa corrigido: sim
+
+==============================================================================
+PROGRAMA: relatorio
+==============================================================================
+
+--- código -------------------------------------------------------------------
+  1  int LIMITE = 100;
+  2  
+  3  void relatorio(int dias, int vendas, int devolucoes) {
+  4      int lixo = 3;
+  5      int total = 0;
+  6      int media = 0;
+  7      print(lixo * 0);
+  8      total = vendas - devolucoes;
+  9      media = total / dias;
+ 10      print(total);
+ 11      print(media);
+ 12      if (dias > 0) {
+ 13          while (total > 0) {
+ 14              if (total > LIMITE) {
+ 15                  print(total);
+ 16                  if (media > 0) {
+ 17                      print(media);
+ 18                  }
+ 19              }
+ 20              total = total - 1;
+ 21          }
+ 22      }
+ 23      if (vendas > devolucoes) {
+ 24          print(vendas);
+ 25          print(devolucoes);
+ 26          total = vendas - devolucoes;
+ 27      }
+ 28      if (vendas < devolucoes) {
+ 29          print(vendas);
+ 30          print(devolucoes);
+ 31          total = vendas - devolucoes;
+ 32      }
+ 33      if (vendas == devolucoes) {
+ 34          print(total);
+ 35          total = total + 1;
+ 36          print(media);
+ 37      }
+ 38      if (vendas != devolucoes) {
+ 39          print(total);
+ 40          total = total + 1 + 0;
+ 41          print(media);
+ 42      }
+ 43      print(7 * 0);
+ 44  }
+ 45  
+ 46  void main() {
+ 47      int dias = 0;
+ 48      int vendas = 0;
+ 49      int devolucoes = 0;
+ 50      read(dias);
+ 51      read(vendas);
+ 52      read(devolucoes);
+ 53      relatorio(dias, vendas, devolucoes);
+ 54  }
+
+--- smells antes do refactoring ----------------------------------------------
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A1  soma/subtração com 0                1        1        1         1
+A3  multiplicação por 0                 2        2        2         4
+C1  função longa                        1        0       20        20
+C3  aninhamento profundo                1        0       15        15
+C5  números mágicos                     1        0        5         5
+C9  código duplicado                    1        0       30        30
+    total                               7        3                 75
+
+TD: 75 min = 1.25 h = 10.65 €   rácio 5.01 %   classificação B
+
+--- métricas por função (antes) ----------------------------------------------
+função           par. instr.  ifs ciclos prof.  CC   volume   esforço
+relatorio           3     32    7      1     4   9    522.7    5923.8
+main                0      7    0      0     0   1     66.6     255.2
+
+Halstead do programa: n1=14 n2=14 N1=58 N2=80  vocabulário=28 comprimento=138  V=663.4 D=12.71 E=8434.8
+
+--- refactoring --------------------------------------------------------------
+aplicados: A1 x1, A3 x2
+
+  1  int LIMITE = 100;
+  2  
+  3  void relatorio(int dias, int vendas, int devolucoes) {
+  4      int lixo = 3;
+  5      int total = 0;
+  6      int media = 0;
+  7      print(0);
+  8      total = vendas - devolucoes;
+  9      media = total / dias;
+ 10      print(total);
+ 11      print(media);
+ 12      if (dias > 0) {
+ 13          while (total > 0) {
+ 14              if (total > LIMITE) {
+ 15                  print(total);
+ 16                  if (media > 0) {
+ 17                      print(media);
+ 18                  }
+ 19              }
+ 20              total = total - 1;
+ 21          }
+ 22      }
+ 23      if (vendas > devolucoes) {
+ 24          print(vendas);
+ 25          print(devolucoes);
+ 26          total = vendas - devolucoes;
+ 27      }
+ 28      if (vendas < devolucoes) {
+ 29          print(vendas);
+ 30          print(devolucoes);
+ 31          total = vendas - devolucoes;
+ 32      }
+ 33      if (vendas == devolucoes) {
+ 34          print(total);
+ 35          total = total + 1;
+ 36          print(media);
+ 37      }
+ 38      if (vendas != devolucoes) {
+ 39          print(total);
+ 40          total = total + 1;
+ 41          print(media);
+ 42      }
+ 43      print(0);
+ 44  }
+ 45  
+ 46  void main() {
+ 47      int dias = 0;
+ 48      int vendas = 0;
+ 49      int devolucoes = 0;
+ 50      read(dias);
+ 51      read(vendas);
+ 52      read(devolucoes);
+ 53      relatorio(dias, vendas, devolucoes);
+ 54  }
+
+--- smells depois do refactoring (sobram os não corrigíveis e os só de reporte) 
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+C1  função longa                        1        0       20        20
+C3  aninhamento profundo                1        0       15        15
+C7  variável não usada                  1        0        3         3
+C9  código duplicado                    2        0       30        60
+    total                               5        0                 98
+
+--- antes / depois (5 tabelas) -----------------------------------------------
+
+--- 1. Resumo (métricas e dívida técnica) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+LOC                                                            52           52            =
+NOF (funções)                                                   2            2            =
+ifs (total)                                                     7            7            =
+ciclos (total)                                                  1            1            =
+profundidade máxima                                             4            4            =
+CC média                                                     5.00         5.00            =
+CC máxima                                                       9            9            =
+smells (total)                                                  7            5           -2
+corrigíveis                                                     3            0           -3
+corrigíveis (%)                                            42.9 %        0.0 %     -42.9 pp
+TD (min)                                                       75           98          +23
+TD (h)                                                       1.25         1.63        +0.38
+TD (dias)                                                   0.156        0.204       +0.048
+TD (€)                                                    10.65 €      13.92 €      +3.27 €
+rácio TD / custo de desenvolvimento                        5.01 %       6.54 %     +1.54 pp
+classificação                                                   B            B            =
+
+--- 2. Smells por grupo ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+grupo A · ocorrências                                           3            0           -3
+grupo A · corrigíveis                                           3            0           -3
+grupo A · TD (min)                                              5            0           -5
+grupo B · ocorrências                                           0            0            =
+grupo B · corrigíveis                                           0            0            =
+grupo B · TD (min)                                              0            0            =
+grupo C · ocorrências                                           4            5           +1
+grupo C · corrigíveis                                           0            0            =
+grupo C · TD (min)                                             70           98          +28
+
+--- 3. Prioridade (TD por função, maior primeiro) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+relatorio · TD (min)                                           75           98          +23
+main · TD (min)                                                 0            0            =
+
+--- 4. Métricas por função (com acoplamento) ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+relatorio · instruções                                         32           32            =
+relatorio · CC                                                  9            9            =
+relatorio · fan-in                                              1            1            =
+relatorio · fan-out                                             0            0            =
+main · instruções                                               7            7            =
+main · CC                                                       1            1            =
+main · fan-in                                                   0            0            =
+main · fan-out                                                  1            1            =
+
+--- 5. Halstead do programa ---
+                                                            antes       depois    diferença
+-------------------------------------------------------------------------------------------
+n1 (operadores distintos)                                      14           13           -1
+n2 (operandos distintos)                                       14           13           -1
+N1 (operadores)                                                58           55           -3
+N2 (operandos)                                                 80           77           -3
+vocabulário                                                    28           26           -2
+comprimento                                                   138          132           -6
+volume                                                      663.4        620.5        -43.0
+dificuldade                                                 12.71        12.42        -0.29
+esforço                                                    8434.8       7708.0       -726.8
+
+--- injeção no programa corrigido: um de cada tipo, sítios ao acaso (seed 9) -
+injetados: A1 x1, A2 x1, A3 x1, A4 x1, A5 x1, A7 x1
+sem sítio onde injetar: A6
+
+  1  int LIMITE = 100;
+  2  
+  3  void relatorio(int dias, int vendas, int devolucoes) {
+  4      int lixo = 3;
+  5      int total = 0;
+  6      int media = 0;
+  7      print(0);
+  8      total = vendas - devolucoes;
+  9      media = total / dias;
+ 10      print(total);
+ 11      print(media);
+ 12      if (dias > 0 == true) {
+ 13          while (total > 0) {
+ 14              if (total > LIMITE + 0) {
+ 15                  print(total);
+ 16                  if (media > 0) {
+ 17                      print(media);
+ 18                  }
+ 19              }
+ 20              total = total - 1;
+ 21          }
+ 22      }
+ 23      if (vendas > devolucoes) {
+ 24          print(vendas);
+ 25          print(devolucoes);
+ 26          total = 1 * (vendas - devolucoes);
+ 27      }
+ 28      if (vendas < devolucoes) {
+ 29          print(vendas);
+ 30          print(devolucoes);
+ 31          total = vendas - devolucoes;
+ 32      }
+ 33      if (!!(vendas == devolucoes)) {
+ 34          print(total);
+ 35          total = total + 1;
+ 36          print(media);
+ 37      }
+ 38      if (vendas != devolucoes) {
+ 39          print(total);
+ 40          total = total + 1;
+ 41          print(media);
+ 42      }
+ 43      print(0);
+ 44  }
+ 45  
+ 46  void main() {
+ 47      int dias = 0;
+ 48      int vendas = 0;
+ 49      int devolucoes = 0 * 6;
+ 50      read(dias);
+ 51      read(vendas);
+ 52      read(devolucoes);
+ 53      relatorio((int)dias, vendas, devolucoes);
+ 54  }
+
+    smell                          ocorr.  corrig.  min/oc.  TD (min)
+A1  soma/subtração com 0                1        1        1         1
+A2  multiplicação/divisão por 1         1        1        1         1
+A3  multiplicação por 0                 1        1        2         2
+A4  comparação com booleano             1        1        2         2
+A5  dupla negação                       1        1        1         1
+A7  cast redundante                     1        1        1         1
+    total                               6        6                  8
+
+corrigir o injetado devolve o programa corrigido: sim
