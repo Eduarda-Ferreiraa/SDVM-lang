@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from .metricas import metricas_programa, metricas_por_funcao
 from .divida import resumo_td, td_por_funcao, prioridade_smells
 from .acoplamento import fan_in, fan_out, return_points
+from .catalogo import ordem_codigo as _ordem_codigo
 
 LARGURA_NOME = 52
 LARGURA_COL = 13
@@ -133,10 +134,6 @@ _RESUMO = [
 
 # ---- 2. Smells (por tipo e por grupo) -------------------------------
 
-def _ordem_catalogo(codigo):
-    return (codigo[0], int(codigo[1:]))
-
-
 _MEDIDAS_SMELL = [("ocorrências", "ocorrencias", "d"),
                   ("corrigíveis", "corrigiveis", "d"),
                   ("TD (min)", "td_min", ".0f")]
@@ -146,7 +143,7 @@ def _tabela_smells(a, d):
     sa = a["smells"]
     sd = d["smells"] if d is not None else {}
     linhas = []
-    for c in sorted(set(sa) | set(sd), key=_ordem_catalogo):
+    for c in sorted(set(sa) | set(sd), key=_ordem_codigo):
         nome = (sa.get(c) or sd.get(c))["nome"]
         for rotulo, chave, spec in _MEDIDAS_SMELL:
             # um tipo que não aparece de um lado tem 0 aí (foi corrigido ou não existe)

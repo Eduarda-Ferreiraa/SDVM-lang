@@ -28,7 +28,7 @@ from projeto1.SDVM_lang.SmellFiles.smells.detecao import detetar, divida_tecnica
 from projeto1.SDVM_lang.SmellFiles.smells.refactoring import corrigir
 from projeto1.SDVM_lang.SmellFiles.smells.injecao import injetar_aleatorio
 from projeto1.SDVM_lang.SmellFiles.smells.catalogo import seleciona
-from projeto1.SDVM_lang.SmellFiles.smells.analise_c import MIN_INSTRUCOES
+from projeto1.SDVM_lang.SmellFiles.smells.analise import MIN_INSTRUCOES
 
 A = ["A1", "A2", "A3", "A4", "A5", "A6", "A7"]
 C = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]

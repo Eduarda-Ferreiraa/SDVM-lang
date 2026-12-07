@@ -4,17 +4,12 @@
 
 from collections import defaultdict
 
-from StrategicProg.pyztrategic.zipper import toZipper
-from StrategicProg.pyztrategic import strategy as st
-
 from projeto1.SDVM_lang.ParserFiles.parser.declarations import FunctionDefinition
 
-from .analise import falha, contexto
+from .analise import falha, contexto, recolhe_z
 from .catalogo import seleciona
-from .detecao import detetar, relatorio, divida_tecnica, corrigivel
+from .detecao import relatorio, corrigivel
 from .metricas import loc
-
-from .analise_c import recolhe_z
 
 SALARIO_MES = 1500.0
 HORAS_MES = 176.0          # 22 dias x 8 h
@@ -80,11 +75,8 @@ def _funcao_envolvente(n, z) -> str:
     """Devolve o nome da FunctionDefinition (o próprio nó ou um antecessor)."""
     if isinstance(n, FunctionDefinition):
         return n.name
-    if z.path and z.path.pnodes:
-        for anc in reversed(z.path.pnodes):
-            if isinstance(anc, FunctionDefinition):
-                return anc.name
-    return "<global>"
+    f = z.ancestor(lambda u: isinstance(u.node(), FunctionDefinition))
+    return f.node().name if f is not None else "<global>"
 
 
 def td_por_funcao(prog) -> list[dict]:

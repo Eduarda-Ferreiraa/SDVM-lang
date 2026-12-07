@@ -13,18 +13,12 @@ from functools import reduce
 from StrategicProg.pyztrategic.zipper import toZipper
 from StrategicProg.pyztrategic import strategy as st
 
-from .analise import falha, contexto
+from .analise import falha, se_aplica, contexto
 from .catalogo import seleciona
 
 
 def corrigivel(s, n, ctx) -> bool:
-    if s.corrige is None:
-        return False
-    try:
-        s.corrige(n, ctx)
-        return True
-    except st.StrategicError:
-        return False
+    return s.corrige is not None and se_aplica(s.corrige, n, ctx)
 
 
 def worker(s, ctx):

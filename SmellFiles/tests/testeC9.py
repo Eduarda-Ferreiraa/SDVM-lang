@@ -6,7 +6,7 @@ Os blocos dos casos têm 4 instruções (servem para MIN_INSTRUCOES <= 4).
     python3 -m projeto1.SDVM_lang.SmellFiles.tests.testeC9
 """
 from projeto1.SDVM_lang.SmellFiles.tests.apoio_c import main
-from projeto1.SDVM_lang.SmellFiles.smells.analise_c import MIN_INSTRUCOES as MIN
+from projeto1.SDVM_lang.SmellFiles.smells.analise import MIN_INSTRUCOES as MIN
 
 CODIGO = "C9"
 

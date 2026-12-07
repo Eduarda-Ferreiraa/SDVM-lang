@@ -4,7 +4,7 @@
 # Por função: nº de instruções, ifs, ciclos, profundidade, complexidade
 # ciclomática, nº de parâmetros e Halstead. Por programa: LOC e Halstead.
 #
-# As contagens usam estratégias TU (recolhe / recolhe_z de analise_c.py,
+# As contagens usam estratégias TU (recolhe / recolhe_z de analise.py,
 # isto é, full_tdTU com adhocTU / adhocTUZ), como a deteção dos smells:
 # um worker reconhece o tipo de nó que interessa e a estratégia percorre a
 # árvore toda. Os smells C1, C3 e C4 podem importar estas funções daqui.
@@ -16,17 +16,17 @@ from projeto1.SDVM_lang.ParserFiles.parser.expressionParser import (
     Add, Sub, Mul, Div, Mod, Equals, NotEquals, LessThan, LessEqual, GreaterThan, GreaterEqual,
     And, Or,
 )
-from projeto1.SDVM_lang.ParserFiles.parser.declarations import FunctionDefinition, Parameter
+from projeto1.SDVM_lang.ParserFiles.parser.declarations import (
+    FunctionDefinition, Parameter, VariableDeclaration, ArrayDeclaration,
+)
 from projeto1.SDVM_lang.ParserFiles.parser.statements import (
     Assignment, ArrayAssignment, Print, Read, Return, FunctionCallStatement, Break, Continue,
 )
-from projeto1.SDVM_lang.ParserFiles.parser.declarations import VariableDeclaration, ArrayDeclaration
 from projeto1.SDVM_lang.ParserFiles.parser.control_flow import (
     IfStatement, WhileStatement, ForStatement,
 )
 
-from .analise import falha, pai
-from .analise_c import recolhe, recolhe_z
+from .analise import falha, pai, recolhe, recolhe_z
 from .prettyPrinter import pretty
 
 

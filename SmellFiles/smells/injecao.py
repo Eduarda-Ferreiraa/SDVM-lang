@@ -18,8 +18,7 @@ import random
 from StrategicProg.pyztrategic.zipper import toZipper
 from StrategicProg.pyztrategic import strategy as st
 
-from .analise import falha, contexto
-from .analise_c import recolhe, recolhe_z
+from .analise import falha, contexto, recolhe, recolhe_z
 from .catalogo import CATALOGO, POR_CODIGO, _ordem
 
 INJETAVEIS = [s.codigo for s in CATALOGO if s.injeta is not None]

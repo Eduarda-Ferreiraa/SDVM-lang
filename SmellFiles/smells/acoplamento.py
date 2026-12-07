@@ -1,21 +1,14 @@
 
-from projeto1.SDVM_lang.ParserFiles.parser.declarations import FunctionDefinition
 from projeto1.SDVM_lang.ParserFiles.parser.expressionParser import FuncCall
 from projeto1.SDVM_lang.ParserFiles.parser.statements import Return
 
-from .analise import falha
-from .analise_c import recolhe
+from .analise import falha, recolhe
+from .metricas import uma_funcao
 
 
 def recolher_funcoes(prog):
-    def worker(n):
-        match n:
-            case FunctionDefinition():
-                return [n]
-            case _:
-                falha()
-
-    return recolhe(worker, prog)
+    """Todas as FunctionDefinition do programa (TU; o worker é o do NOF)."""
+    return recolhe(uma_funcao, prog)
 
 
 def recolher_chamadas(funcao):
@@ -54,7 +47,7 @@ def fan_in(prog):
     funcoes = recolher_funcoes(prog)
     nomes = {f.name for f in funcoes}
 
-    resultado = {nome: 0 for nome in nomes}
+    resultado = {f.name: 0 for f in funcoes}       # pela ordem do programa
 
     for f in funcoes:
         chamadas = set(recolher_chamadas(f)) & nomes
