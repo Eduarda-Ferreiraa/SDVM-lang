@@ -418,8 +418,6 @@ TESTES (SmellFiles/tests/) E DEMONSTRAÇÃO (SmellFiles/demo/)
 -----------------------------------------------------------------------------
 testeExpressoes     A1-A7: deteção, refactoring e injeção (2 programas base,
                     literais neutros, injeção aleatória, sobreposição)
-testeExpressoes     A1-A7: deteção, refactoring e injeção (2 programas base,
-                    literais neutros, injeção aleatória, sobreposição)
 testesB             B1-B10: deteção, refactoring, injeção reversível e casos
                     não corrigíveis / edge cases (tipos booleanos, dangling else)
 testeC1 ... testeC9 um ficheiro por smell C (limites, exceções, decisões, TD);
@@ -438,3 +436,8 @@ demo/demo.py        a demonstração da apresentação: código, smells, TD,
                     (um de cada tipo por omissão; --seed N, --aleatorio,
                     --com-b)
 demo/exemplos_demo.py  os programas notas, stock e relatorio
+acoplamento.py      fan-in, fan-out e return points por função (estratégias TU)
+relatorio.py        5 tabelas comparativas Antes / Depois / Diferença
+testeAcoplamento    fan-in, fan-out, return points e programa sem funções
+testeRelatorio      5 tabelas Antes/Depois, casos sem alterações e integração
+testeTD             grelha A-E, conversões SQALE, por grupo, por função e prioridades
